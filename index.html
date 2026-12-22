@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DompetKu — Simulasi E-Wallet</title>
+<style>
+:root{--blue:#1769e8;--deep:#104db5;--bg:#f3f6fb;--ink:#17243a;--muted:#748198;--line:#e8edf5;--green:#16a36a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.app{max-width:440px;min-height:100vh;margin:auto;background:var(--bg);padding-bottom:82px;position:relative;overflow:hidden}
+header{background:linear-gradient(145deg,#1976f5,#1054c7);color:white;padding:22px 20px 26px;border-radius:0 0 25px 25px}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:850;font-size:21px;letter-spacing:.2px}.tag{font-size:10px;letter-spacing:1px;border:1px solid #ffffff75;border-radius:20px;padding:5px 9px;background:#ffffff18}
+.greet{font-size:13px;opacity:.85;margin-top:22px}.balancebox{display:flex;justify-content:space-between;align-items:center;margin-top:5px}.balance{font-size:29px;font-weight:800;letter-spacing:-.8px}.eye{border:0;background:#ffffff22;color:white;border-radius:12px;padding:8px 11px;font-size:17px}
+.sub{font-size:11px;opacity:.8;margin-top:4px}.card{background:white;margin:15px 15px 0;border-radius:19px;padding:17px;box-shadow:0 5px 22px #1b3c6810}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.action{border:0;background:none;color:var(--ink);padding:3px 0;cursor:pointer}.ico{width:48px;height:48px;border-radius:16px;background:#eaf2ff;color:var(--blue);display:grid;place-items:center;margin:0 auto 8px;font-size:22px;font-weight:800}.action span:last-child{font-size:12px;font-weight:650}
+.section{display:flex;align-items:center;justify-content:space-between;margin:21px 18px 10px}.section h3{font-size:15px;margin:0}.textbtn{border:0;background:none;color:var(--blue);font-weight:700;font-size:12px;cursor:pointer}
+.tx{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.tx:last-child{border:0}.avatar{width:40px;height:40px;border-radius:14px;background:#edf3ff;color:var(--blue);display:grid;place-items:center;font-weight:800}.txmain{min-width:0;flex:1}.txname{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.txdate{font-size:11px;color:var(--muted);margin-top:4px}.amount{font-size:13px;font-weight:800}.out{color:#e04d5c}.in{color:var(--green)}
+.notice{margin:14px 15px 0;padding:10px 13px;background:#fff7df;border:1px solid #f5e5ae;color:#80631c;border-radius:12px;font-size:10px;line-height:1.45}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);display:flex;justify-content:space-around;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 4px max(10px,env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:#8b96a8;font-size:10px;font-weight:650;display:grid;gap:4px;justify-items:center}nav b{font-size:19px}nav .active{color:var(--blue)}
+.overlay{position:fixed;inset:0;background:#10213b80;display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.sheet{width:min(440px,100%);max-height:90vh;overflow:auto;background:white;border-radius:23px;padding:20px;box-shadow:0 15px 60px #0003}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.sheet h2{font-size:19px;margin:0}.close{border:0;background:#eef2f8;border-radius:50%;width:32px;height:32px;font-size:18px}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px;color:#536177}input,select,textarea{width:100%;border:1px solid #dce4ef;border-radius:12px;padding:13px;font:inherit;font-size:14px;outline:none;background:#fff;color:var(--ink)}input:focus,select:focus{border-color:var(--blue)}.primary{width:100%;border:0;border-radius:13px;background:var(--blue);color:white;padding:14px;font-weight:800;font-size:14px;margin-top:17px;cursor:pointer}.secondary{background:#edf3ff;color:var(--blue)}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+.receipt{text-align:center;padding:4px 3px}.check{width:54px;height:54px;background:#e6f8ef;color:var(--green);border-radius:50%;display:grid;place-items:center;font-size:27px;margin:0 auto 12px}.receipt h2{margin:0;font-size:20px}.receipt .big{font-size:29px;font-weight:850;margin:12px 0 4px}.status{color:var(--green);font-size:12px;font-weight:800}.details{margin-top:20px;text-align:left;border-top:1px dashed #d6deea;padding-top:12px}.row{display:flex;justify-content:space-between;gap:15px;padding:8px 0;font-size:12px}.row span:first-child{color:var(--muted)}.row span:last-child{text-align:right;font-weight:700;overflow-wrap:anywhere}
+.empty{text-align:center;color:var(--muted);font-size:12px;padding:22px 0}
+@media(min-width:600px){body{padding:18px 0}.app{border-radius:28px;min-height:calc(100vh - 36px);box-shadow:0 10px 45px #17355a18}nav{bottom:18px;border-radius:0 0 28px 28px}}
+@media print{body{background:white}.app{display:none}.overlay{display:flex!important;position:static;background:white;padding:0}.sheet{box-shadow:none;max-height:none;width:100%;border:0}.sheethead,.receipt-actions{display:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top"><div class="brand">dompetku<span style="color:#b8d5ff">.</span></div><div class="tag">MODE DEMO</div></div>
+ <div class="greet">Halo, <b id="userLabel">Pengguna</b> 👋</div>
+ <div class="balancebox"><div><div class="balance" id="balance">Rp2.500.000</div><div class="sub">Saldo simulasi • bukan uang asli</div></div><button class="eye" id="eye" aria-label="Sembunyikan saldo">◉</button></div>
+</header>
+<div class="card">
+ <div class="quick">
+  <button class="action" onclick="openSheet('transfer')"><span class="ico">↗</span><span>Transfer</span></button>
+  <button class="action" onclick="openSheet('receive')"><span class="ico">↙</span><span>Terima</span></button>
+  <button class="action" onclick="openSheet('pay')"><span class="ico">▣</span><span>Bayar</span></button>
+  <button class="action" onclick="openSheet('settings')"><span class="ico">⚙</span><span>Atur saldo</span></button>
+ </div>
+</div>
+<div class="notice">⚠️ Ini hanya website simulasi untuk belajar/tampilan demo. Tidak terhubung ke bank, DANA, GoPay, QRIS, atau sistem pembayaran. Bukti transaksi selalu bertanda SIMULASI.</div>
+<div class="section"><h3>Transaksi terakhir</h3><button class="textbtn" onclick="showHistory()">Lihat semua</button></div>
+<div class="card" id="recent"></div>
+<div class="section"><h3>Kontak tersimpan</h3><button class="textbtn" onclick="openSheet('contact')">＋ Tambah</button></div>
+<div class="card" id="contacts"></div>
+<nav><button class="active" onclick="home()"><b>⌂</b>Beranda</button><button onclick="showHistory()"><b>◷</b>Aktivitas</button><button onclick="openSheet('contact')"><b>♙</b>Kontak</button><button onclick="openSheet('settings')"><b>⚙</b>Pengaturan</button></nav>
+</div>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="sheethead"><h2 id="sheetTitle">Transfer</h2><button class="close" onclick="closeSheet()">×</button></div><div id="sheetBody"></div></div></div>
+<script>
+const money=n=>'Rp'+Number(n).toLocaleString('id-ID');
+let state=JSON.parse(localStorage.getItem('dompetku_demo')||'null')||{balance:2500000,user:'Pengguna',contacts:[{name:'Raka',note:'Teman'},{name:'Nadia',note:'Kontak'}],tx:[]};
+let lastReceipt=null,hidden=false;
+const save=()=>{localStorage.setItem('dompetku_demo',JSON.stringify(state));render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ document.getElementById('userLabel').textContent=state.user;
+ document.getElementById('balance').textContent=hidden?'••••••••':money(state.balance);
+ document.getElementById('recent').innerHTML=state.tx.length?state.tx.slice(0,4).map(txrow).join(''):'<div class="empty">Belum ada transaksi. Coba transfer atau terima uang simulasi.</div>';
+ document.getElementById('contacts').innerHTML=state.contacts.length?state.contacts.map(c=>`<div class="tx"><div class="avatar">${esc(c.name.slice(0,1).toUpperCase())}</div><div class="txmain"><div class="txname">${esc(c.name)}</div><div class="txdate">${esc(c.note||'Kontak')}</div></div><button class="textbtn" onclick="quickTo('${esc(c.name).replace(/'/g,"&#39;")}')">Transfer</button></div>`).join(''):'<div class="empty">Belum ada kontak.</div>';
+}
+function txrow(t){return `<div class="tx"><div class="avatar">${t.type==='in'?'↙':t.type==='pay'?'▣':'↗'}</div><div class="txmain"><div class="txname">${esc(t.title)}</div><div class="txdate">${esc(t.date)} • ${esc(t.id)}</div></div><div class="amount ${t.type==='in'?'in':'out'}">${t.type==='in'?'+':'−'}${money(t.amount)}</div><button class="textbtn" onclick="receipt('${t.id}')">Bukti</button></div>`}
+function openSheet(type){const titles={transfer:'Transfer simulasi',receive:'Terima uang simulasi',pay:'Pembayaran simulasi',settings:'Pengaturan saldo',contact:'Tambah kontak',history:'Riwayat transaksi'};document.getElementById('sheetTitle').textContent=titles[type]||type;let body='';
+ if(type==='transfer'||type==='pay')body=`<form onsubmit="submitMoney(event,'${type}')"><label>Nama penerima / tujuan</label><input id="person" required placeholder="Contoh: Raka" maxlength="40"><label>Nominal (Rp)</label><input id="amount" type="number" min="1" step="1" required placeholder="Masukkan nominal"><label>Catatan (opsional)</label><input id="note" maxlength="70" placeholder="Contoh: uang makan"><button class="primary">${type==='pay'?'Bayar':'Transfer'} sekarang</button><div class="hint">Transaksi hanya mengubah saldo demo di browser ini.</div></form>`;
+ if(type==='receive')body=`<form onsubmit="submitReceive(event)"><label>Nama pengirim</label><input id="person" required maxlength="40" placeholder="Contoh: Dimas"><label>Nominal diterima (Rp)</label><input id="amount" type="number" min="1" step="1" required placeholder="Masukkan nominal"><label>Catatan (opsional)</label><input id="note" maxlength="70" placeholder="Contoh: patungan"><button class="primary">Terima uang</button><div class="hint">Menambahkan saldo simulasi, bukan menerima uang sungguhan.</div></form>`;
+ if(type==='settings')body=`<form onsubmit="settings(event)"><label>Nama tampilan</label><input id="username" maxlength="30" value="${esc(state.user)}"><label>Atur saldo simulasi (Rp)</label><input id="newbalance" type="number" min="0" step="1" value="${state.balance}"><button class="primary">Simpan pengaturan</button><div class="hint">Saldo bisa diatur bebas karena ini hanya demo. Mengatur saldo tidak membuat uang asli.</div></form><button class="primary secondary" onclick="if(confirm('Hapus seluruh riwayat dan kontak demo?')){state={balance:0,user:'Pengguna',contacts:[],tx:[]};save();closeSheet()}">Reset demo</button>`;
+ if(type==='contact')body=`<form onsubmit="addContact(event)"><label>Nama orang</label><input id="cname" required maxlength="40" placeholder="Nama penerima"><label>Keterangan (opsional)</label><input id="cnote" maxlength="35" placeholder="Teman / keluarga"><button class="primary">Simpan kontak</button></form>`;
+ if(type==='history')body=state.tx.length?state.tx.map(txrow).join(''):'<div class="empty">Belum ada transaksi.</div>';
+ document.getElementById('sheetBody').innerHTML=body;document.getElementById('overlay').style.display='flex'}
+function closeSheet(){document.getElementById('overlay').style.display='none'}
+function playTxSound(type){
+ // Efek suara dibuat langsung dengan Web Audio API, tanpa file audio eksternal.
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  const ctx=new Ctx();
+  const now=ctx.currentTime;
+  const notes=type==='in'?[660,880,1046]:type==='pay'?[520,390]:[590,740,880];
+  notes.forEach((freq,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(freq,now+i*.105);
+   gain.gain.setValueAtTime(.0001,now+i*.105);
+   gain.gain.exponentialRampToValueAtTime(.13,now+i*.105+.018);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+i*.105+.19);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(now+i*.105);osc.stop(now+i*.105+.21);
+  });
+  setTimeout(()=>ctx.close(),850);
+ }catch(err){console.warn('Audio tidak dapat diputar:',err)}
+}
+function addTx(type,name,amount,note){let t={id:'DK'+Date.now().toString().slice(-8),type,title:(type==='in'?'Dari ':type==='pay'?'Bayar ke ':'Ke ')+name,person:name,amount,note,date:new Date().toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})};state.tx.unshift(t);lastReceipt=t;save();playTxSound(type);showReceipt(t)}
+function submitMoney(e,type){e.preventDefault();let name=document.getElementById('person').value.trim(),amount=Number(document.getElementById('amount').value),note=document.getElementById('note').value.trim();if(!name||!Number.isSafeInteger(amount)||amount<1)return alert('Isi nama dan nominal yang benar.');if(amount>state.balance)return alert('Saldo simulasi tidak cukup.');state.balance-=amount;if(!state.contacts.some(c=>c.name.toLowerCase()===name.toLowerCase()))state.contacts.unshift({name,note:'Penerima'});closeSheet();addTx(type,name,amount,note)}
+function submitReceive(e){e.preventDefault();let name=document.getElementById('person').value.trim(),amount=Number(document.getElementById('amount').value),note=document.getElementById('note').value.trim();if(!name||!Number.isSafeInteger(amount)||amount<1)return alert('Isi nama dan nominal yang benar.');state.balance+=amount;closeSheet();addTx('in',name,amount,note)}
+function settings(e){e.preventDefault();let b=Number(document.getElementById('newbalance').value);if(!Number.isSafeInteger(b)||b<0)return alert('Saldo tidak valid.');state.balance=b;state.user=document.getElementById('username').value.trim()||'Pengguna';save();closeSheet()}
+function addContact(e){e.preventDefault();let name=document.getElementById('cname').value.trim(),note=document.getElementById('cnote').value.trim();if(state.contacts.some(c=>c.name.toLowerCase()===name.toLowerCase()))return alert('Nama sudah ada.');state.contacts.unshift({name,note});save();closeSheet()}
+function quickTo(name){openSheet('transfer');document.getElementById('person').value=name}
+function showHistory(){openSheet('history')}
+function home(){closeSheet();window.scrollTo({top:0,behavior:'smooth'})}
+function receipt(id){let t=state.tx.find(x=>x.id===id);if(t)showReceipt(t)}
+function showReceipt(t){document.getElementById('sheetTitle').textContent='Bukti transaksi';document.getElementById('sheetBody').innerHTML=`<div class="receipt"><div class="check">✓</div><h2>Transaksi berhasil</h2><div class="big">${t.type==='in'?'+':'−'}${money(t.amount)}</div><div class="status">● BERHASIL • SIMULASI</div><div class="details"><div class="row"><span>Jenis</span><span>${t.type==='in'?'Uang diterima':t.type==='pay'?'Pembayaran':'Transfer keluar'}</span></div><div class="row"><span>${t.type==='in'?'Pengirim':'Penerima'}</span><span>${esc(t.person)}</span></div><div class="row"><span>Waktu</span><span>${esc(t.date)}</span></div><div class="row"><span>ID transaksi</span><span>${esc(t.id)}</span></div><div class="row"><span>Catatan</span><span>${esc(t.note||'-')}</span></div></div><div style="margin-top:18px;border:1px dashed #e2a83b;background:#fff8e7;color:#85621b;padding:10px;border-radius:10px;font-size:11px;font-weight:800">BUKTI DEMO — TIDAK BERLAKU SEBAGAI BUKTI PEMBAYARAN ASLI</div><div class="receipt-actions"><button class="primary" onclick="window.print()">Cetak / Simpan PDF</button><button class="primary secondary" onclick="closeSheet()">Tutup</button></div></div>`;document.getElementById('overlay').style.display='flex'}
+document.getElementById('eye').onclick=()=>{hidden=!hidden;document.getElementById('eye').textContent=hidden?'◎':'◉';render()};
+render();
+</script>
+</body></html>
